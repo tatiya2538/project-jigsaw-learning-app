@@ -34,7 +34,7 @@ export function withNormalizedContent(data) {
     ...data,
     sections: normalizeSections(data.sections),
     biography: {
-      title: "ฉันคือใคร",
+      title: data.biography?.title || "ฉันคือใคร",
       paragraphs: data.biography?.paragraphs || [],
     },
   };

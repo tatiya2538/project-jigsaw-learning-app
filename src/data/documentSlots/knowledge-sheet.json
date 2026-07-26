@@ -1,0 +1,270 @@
+{
+  "templateId": "knowledge-sheet",
+  "imageWidth": 718,
+  "imageHeight": 1024,
+  "slots": [
+    {
+      "id": "portraitLeft",
+      "type": "image",
+      "label": "รูปซ้าย",
+      "round": true,
+      "left": 3.2,
+      "top": 1.6,
+      "width": 13.5,
+      "height": 9.5
+    },
+    {
+      "id": "portraitRight",
+      "type": "image",
+      "label": "รูปขวา",
+      "round": true,
+      "left": 83.3,
+      "top": 1.6,
+      "width": 13.5,
+      "height": 9.5
+    },
+    {
+      "id": "mainTitle",
+      "type": "text",
+      "label": "ชื่อ",
+      "align": "center",
+      "className": "font-bold text-[13px] text-[#5b3a12] sm:text-[15px]",
+      "left": 20,
+      "top": 8.2,
+      "width": 60,
+      "height": 5
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "label": "คำโปรย",
+      "align": "center",
+      "className": "text-[10px] text-[#7a4a1a] sm:text-[11px]",
+      "left": 24,
+      "top": 13.5,
+      "width": 52,
+      "height": 2.8
+    },
+    {
+      "id": "section1Title",
+      "type": "text",
+      "label": "หัวข้อส่วน 1",
+      "className": "font-semibold text-[10px] text-[#1e3a5f] sm:text-[11px]",
+      "left": 9,
+      "top": 29.8,
+      "width": 48,
+      "height": 2.4
+    },
+    {
+      "id": "section1Body",
+      "type": "text",
+      "label": "เนื้อหาส่วน 1",
+      "multiline": true,
+      "className": "text-[9px] leading-tight sm:text-[10px]",
+      "left": 8.5,
+      "top": 32.5,
+      "width": 48,
+      "height": 14
+    },
+    {
+      "id": "section1Image",
+      "type": "image",
+      "label": "รูปรองส่วน 1",
+      "left": 60.5,
+      "top": 30.5,
+      "width": 28.5,
+      "height": 16
+    },
+    {
+      "id": "section2Title",
+      "type": "text",
+      "label": "หัวข้อส่วน 2",
+      "align": "center",
+      "className": "font-semibold text-[10px] text-[#1e3a5f] sm:text-[11px]",
+      "left": 22,
+      "top": 51.2,
+      "width": 56,
+      "height": 2.2
+    },
+    {
+      "id": "card1Title",
+      "type": "text",
+      "label": "การ์ด 1 หัวข้อ",
+      "align": "center",
+      "className": "font-semibold text-[9px] sm:text-[10px]",
+      "left": 7.5,
+      "top": 54.2,
+      "width": 19,
+      "height": 3
+    },
+    {
+      "id": "card1Label",
+      "type": "text",
+      "label": "การ์ด 1 ป้าย",
+      "align": "center",
+      "className": "text-[8px] sm:text-[9px]",
+      "left": 7.5,
+      "top": 57.6,
+      "width": 19,
+      "height": 2
+    },
+    {
+      "id": "card1Body",
+      "type": "text",
+      "label": "การ์ด 1 เนื้อหา",
+      "multiline": true,
+      "align": "center",
+      "className": "text-[8px] leading-tight sm:text-[9px]",
+      "left": 7.5,
+      "top": 60.2,
+      "width": 19,
+      "height": 11
+    },
+    {
+      "id": "card2Title",
+      "type": "text",
+      "label": "การ์ด 2 หัวข้อ",
+      "align": "center",
+      "className": "font-semibold text-[9px] sm:text-[10px]",
+      "left": 29.5,
+      "top": 54.2,
+      "width": 19,
+      "height": 3
+    },
+    {
+      "id": "card2Label",
+      "type": "text",
+      "label": "การ์ด 2 ป้าย",
+      "align": "center",
+      "className": "text-[8px] sm:text-[9px]",
+      "left": 29.5,
+      "top": 57.6,
+      "width": 19,
+      "height": 2
+    },
+    {
+      "id": "card2Body",
+      "type": "text",
+      "label": "การ์ด 2 เนื้อหา",
+      "multiline": true,
+      "align": "center",
+      "className": "text-[8px] leading-tight sm:text-[9px]",
+      "left": 29.5,
+      "top": 60.2,
+      "width": 19,
+      "height": 11
+    },
+    {
+      "id": "card3Title",
+      "type": "text",
+      "label": "การ์ด 3 หัวข้อ",
+      "align": "center",
+      "className": "font-semibold text-[9px] sm:text-[10px]",
+      "left": 51.5,
+      "top": 54.2,
+      "width": 19,
+      "height": 3
+    },
+    {
+      "id": "card3Label",
+      "type": "text",
+      "label": "การ์ด 3 ป้าย",
+      "align": "center",
+      "className": "text-[8px] sm:text-[9px]",
+      "left": 51.5,
+      "top": 57.6,
+      "width": 19,
+      "height": 2
+    },
+    {
+      "id": "card3Body",
+      "type": "text",
+      "label": "การ์ด 3 เนื้อหา",
+      "multiline": true,
+      "align": "center",
+      "className": "text-[8px] leading-tight sm:text-[9px]",
+      "left": 51.5,
+      "top": 60.2,
+      "width": 19,
+      "height": 11
+    },
+    {
+      "id": "card4Title",
+      "type": "text",
+      "label": "การ์ด 4 หัวข้อ",
+      "align": "center",
+      "className": "font-semibold text-[9px] sm:text-[10px]",
+      "left": 73.5,
+      "top": 54.2,
+      "width": 19,
+      "height": 3
+    },
+    {
+      "id": "card4Label",
+      "type": "text",
+      "label": "การ์ด 4 ป้าย",
+      "align": "center",
+      "className": "text-[8px] sm:text-[9px]",
+      "left": 73.5,
+      "top": 57.6,
+      "width": 19,
+      "height": 2
+    },
+    {
+      "id": "card4Body",
+      "type": "text",
+      "label": "การ์ด 4 เนื้อหา",
+      "multiline": true,
+      "align": "center",
+      "className": "text-[8px] leading-tight sm:text-[9px]",
+      "left": 73.5,
+      "top": 60.2,
+      "width": 19,
+      "height": 11
+    },
+    {
+      "id": "footerLeftLabel",
+      "type": "text",
+      "label": "ป้ายสรุป",
+      "className": "font-semibold text-white text-[9px]",
+      "left": 8.5,
+      "top": 74.6,
+      "width": 12,
+      "height": 2
+    },
+    {
+      "id": "footerLeftBody",
+      "type": "text",
+      "label": "สรุป",
+      "multiline": true,
+      "className": "text-[9px] leading-tight sm:text-[10px]",
+      "left": 8,
+      "top": 77.2,
+      "width": 44,
+      "height": 11
+    },
+    {
+      "id": "footerRightLabel",
+      "type": "text",
+      "label": "ป้ายข้อคิด",
+      "align": "center",
+      "className": "font-semibold text-[#7a1f1f] text-[9px]",
+      "left": 62,
+      "top": 74.8,
+      "width": 24,
+      "height": 2
+    },
+    {
+      "id": "footerRightBody",
+      "type": "text",
+      "label": "ข้อคิด",
+      "multiline": true,
+      "align": "center",
+      "className": "text-[9px] leading-tight sm:text-[10px]",
+      "left": 57,
+      "top": 77.5,
+      "width": 34,
+      "height": 10.5
+    }
+  ]
+}
