@@ -42,11 +42,14 @@ function sortGames(entries = []) {
 function normalizeEntry(entry, index = 0) {
   if (!entry?.slug) return null;
 
+  const local = getLocalCharacter(entry.slug);
+
   return {
     slug: entry.slug,
-    label: entry.label || entry.slug,
-    image: entry.image || defaultCharacterImage(entry.slug),
-    audio: entry.audio ?? null,
+    label: entry.label || local?.label || entry.slug,
+    image: entry.image || local?.image || defaultCharacterImage(entry.slug),
+    // catalog เก่าอาจยังเป็น null แม้ไฟล์ .wav บน Blob มีแล้ว → เติมจาก seed
+    audio: entry.audio || local?.audio || null,
     active: entry.active !== false,
     order: Number.isFinite(entry.order) ? entry.order : index + 1,
   };
@@ -211,6 +214,8 @@ export async function getCharacterEntry(slug, { activeOnly = false } = {}) {
 
   return {
     ...entry,
+    image: entry.image || local?.image || defaultCharacterImage(slug),
+    audio: entry.audio || local?.audio || null,
     data: local?.data || null,
     isLocalSeed: Boolean(local),
   };
@@ -268,6 +273,10 @@ export async function ensureCatalogSyncedWithSeeds() {
         ...local,
         ...current,
         slug: local.slug,
+        // เติม image/audio จาก seed เมื่อ catalog ยังว่าง
+        image: current.image || local.image,
+        audio: current.audio || local.audio,
+        label: current.label || local.label,
       });
     }
   }
