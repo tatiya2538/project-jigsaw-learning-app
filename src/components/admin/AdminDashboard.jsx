@@ -192,6 +192,12 @@ export default function AdminDashboard({ characters, games = [] }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            href="/admin/documents"
+            className="rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-white shadow-soft"
+          >
+            สร้างเอกสาร
+          </Link>
+          <Link
             href="/"
             className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-text shadow-soft"
           >

@@ -231,7 +231,26 @@ export default function AdminEditor({ slug, initialData }) {
 
       <Section title="ชีวประวัติ (ย่อหน้า)">
         {data.biography.paragraphs.map((paragraph, index) => (
-          <Field key={index} label={`ย่อหน้า ${index + 1}`}>
+          <div key={index} className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-text">
+                ย่อหน้า {index + 1}
+              </p>
+              {data.biography.paragraphs.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const paragraphs = data.biography.paragraphs.filter(
+                      (_, i) => i !== index,
+                    );
+                    updateField("biography.paragraphs", paragraphs);
+                  }}
+                  className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700"
+                >
+                  ลบ
+                </button>
+              ) : null}
+            </div>
             <textarea
               className={inputClass}
               rows={3}
@@ -242,8 +261,20 @@ export default function AdminEditor({ slug, initialData }) {
                 updateField("biography.paragraphs", paragraphs);
               }}
             />
-          </Field>
+          </div>
         ))}
+        <button
+          type="button"
+          onClick={() => {
+            updateField("biography.paragraphs", [
+              ...data.biography.paragraphs,
+              "",
+            ]);
+          }}
+          className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary"
+        >
+          + เพิ่มย่อหน้า
+        </button>
       </Section>
 
       <Section title="เสียง TTS จากชีวประวัติ">

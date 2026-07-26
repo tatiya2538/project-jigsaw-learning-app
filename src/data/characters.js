@@ -18,7 +18,7 @@ export const localCharacterSeeds = {
   },
   gotami: {
     slug: "gotami",
-    label: "พระนางมหาประชาบดีโคตมีเถรี",
+    label: "พระนางมหาปชาบดีโคตมีเถรี",
     image: `${BLOB_BASE}/charactor/gotami.webp`,
     audio: `${BLOB_BASE}/gotami.wav`,
     data: gotami,
@@ -27,28 +27,28 @@ export const localCharacterSeeds = {
     slug: "khema",
     label: "พระนางเขมาเถรี",
     image: `${BLOB_BASE}/charactor/khema.webp`,
-    audio: null,
+    audio: `${BLOB_BASE}/khema.wav`,
     data: khema,
   },
   pasenadi: {
     slug: "pasenadi",
     label: "พระเจ้าปเสนทิโกศล",
     image: `${BLOB_BASE}/charactor/pasenadi.webp`,
-    audio: null,
+    audio: `${BLOB_BASE}/pasenadi.wav`,
     data: pasenadi,
   },
   poonpismai: {
     slug: "poonpismai",
     label: "หม่อมเจ้าหญิงพูนพิศมัย ดิศกุล",
     image: `${BLOB_BASE}/charactor/poonpismai.webp`,
-    audio: null,
+    audio: `${BLOB_BASE}/poonpismai.wav`,
     data: poonpismai,
   },
   sanya: {
     slug: "sanya",
     label: "ศาสตราจารย์สัญญา ธรรมศักดิ์",
     image: `${BLOB_BASE}/charactor/sanya.webp`,
-    audio: null,
+    audio: `${BLOB_BASE}/sanya.wav`,
     data: sanya,
   },
 };
@@ -69,6 +69,10 @@ export function getCharacter(slug) {
 
 export function defaultCharacterImage(slug) {
   return `${BLOB_BASE}/charactor/${slug}.webp`;
+}
+
+export function defaultCharacterAudio(slug) {
+  return `${BLOB_BASE}/${slug}.wav`;
 }
 
 export function toCatalogEntry(character, order = 0) {
