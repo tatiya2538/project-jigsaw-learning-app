@@ -198,6 +198,12 @@ export default function AdminDashboard({ characters, games = [] }) {
             สร้างเอกสาร
           </Link>
           <Link
+            href="/admin/jigsaw-generator"
+            className="rounded-2xl bg-accent px-4 py-2 text-sm font-semibold text-white shadow-soft"
+          >
+            Jigsaw Generator
+          </Link>
+          <Link
             href="/"
             className="rounded-2xl bg-white px-4 py-2 text-sm font-semibold text-text shadow-soft"
           >
