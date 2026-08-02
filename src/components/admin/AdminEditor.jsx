@@ -27,6 +27,11 @@ function Field({ label, children }) {
 const inputClass =
   "w-full rounded-2xl border border-secondary bg-background px-4 py-3 text-base text-text outline-none focus:ring-2 focus:ring-primary/40";
 
+function getCharacterPageUrl(slug) {
+  if (typeof window === "undefined") return `/${slug}`;
+  return `${window.location.origin}/${slug}`;
+}
+
 export default function AdminEditor({ slug, initialData }) {
   const [data, setData] = useState({
     ...initialData,
@@ -36,6 +41,11 @@ export default function AdminEditor({ slug, initialData }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [generatingTts, setGeneratingTts] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrLoading, setQrLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [pageUrl, setPageUrl] = useState(`/${slug}`);
 
   const ttsReady = isTtsUpToDate(
     data.biography?.paragraphs || [],
@@ -139,6 +149,54 @@ export default function AdminEditor({ slug, initialData }) {
     }
   }
 
+  async function handleGenerateQr() {
+    setShowQr(true);
+    setQrLoading(true);
+    setError("");
+    setCopied(false);
+
+    try {
+      const QRCode = (await import("qrcode")).default;
+      const url = getCharacterPageUrl(slug);
+      setPageUrl(url);
+      const dataUrl = await QRCode.toDataURL(url, {
+        width: 512,
+        margin: 2,
+        errorCorrectionLevel: "M",
+        color: {
+          dark: "#374151",
+          light: "#ffffff",
+        },
+      });
+      setQrDataUrl(dataUrl);
+    } catch (err) {
+      setError(err.message || "สร้าง QR Code ไม่สำเร็จ");
+      setShowQr(false);
+    } finally {
+      setQrLoading(false);
+    }
+  }
+
+  async function handleCopyPageUrl() {
+    try {
+      await navigator.clipboard.writeText(getCharacterPageUrl(slug));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("คัดลอกลิงก์ไม่สำเร็จ");
+    }
+  }
+
+  function handleDownloadQr() {
+    if (!qrDataUrl) return;
+    const link = document.createElement("a");
+    link.href = qrDataUrl;
+    link.download = `qr-${slug}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
   return (
     <form onSubmit={handleSave} className="mx-auto max-w-3xl space-y-5 px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -152,16 +210,103 @@ export default function AdminEditor({ slug, initialData }) {
           >
             หน้าแรก
           </Link>
+          <Link
+            href={`/${slug}`}
+            target="_blank"
+            rel="noreferrer"
+            className="ml-3 text-sm font-semibold text-text/60 hover:text-text"
+          >
+            ดูหน้าบัตร
+          </Link>
           <h1 className="mt-2 text-3xl font-bold text-text">แก้ไข: {slug}</h1>
         </div>
-        <button
-          type="submit"
-          disabled={saving || generatingTts}
-          className="rounded-2xl bg-gradient-to-r from-primary to-amber-500 px-5 py-3 text-sm font-bold text-white shadow-soft disabled:opacity-60"
-        >
-          {saving ? "กำลังบันทึก..." : "บันทึกเนื้อหา"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={handleGenerateQr}
+            disabled={qrLoading}
+            className="rounded-2xl border border-accent/30 bg-accent px-5 py-3 text-sm font-bold text-white shadow-soft disabled:opacity-60"
+          >
+            {qrLoading ? "กำลังสร้าง QR..." : "สร้าง QR Code"}
+          </button>
+          <button
+            type="submit"
+            disabled={saving || generatingTts}
+            className="rounded-2xl bg-gradient-to-r from-primary to-amber-500 px-5 py-3 text-sm font-bold text-white shadow-soft disabled:opacity-60"
+          >
+            {saving ? "กำลังบันทึก..." : "บันทึกเนื้อหา"}
+          </button>
+        </div>
       </div>
+
+      {showQr ? (
+        <section className="rounded-3xl bg-white p-5 shadow-card sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold text-text">QR Code หน้าบุคคล</h2>
+              <p className="mt-1 text-sm text-text/60">
+                สแกนเพื่อเปิดหน้า <span className="font-semibold">/{slug}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowQr(false)}
+              className="rounded-2xl bg-background px-3 py-1.5 text-sm font-semibold text-text/70"
+            >
+              ปิด
+            </button>
+          </div>
+
+          <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+            <div className="flex h-56 w-56 items-center justify-center rounded-2xl border border-secondary bg-background p-3">
+              {qrLoading || !qrDataUrl ? (
+                <p className="text-sm text-text/50">กำลังสร้าง...</p>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={qrDataUrl}
+                  alt={`QR Code สำหรับ ${slug}`}
+                  className="h-full w-full object-contain"
+                />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-3">
+              <div>
+                <p className="text-xs font-semibold text-text/55">ลิงก์หน้าบุคคล</p>
+                <p className="mt-1 break-all rounded-2xl bg-background px-3 py-2 text-sm text-text">
+                  {pageUrl}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyPageUrl}
+                  className="rounded-2xl border border-secondary bg-background px-4 py-2 text-sm font-semibold text-text"
+                >
+                  {copied ? "คัดลอกแล้ว" : "คัดลอกลิงก์"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadQr}
+                  disabled={!qrDataUrl}
+                  className="rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  ดาวน์โหลด PNG
+                </button>
+                <Link
+                  href={`/${slug}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-2xl border border-accent/30 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent"
+                >
+                  เปิดหน้า
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {message ? (
         <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
