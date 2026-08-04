@@ -120,19 +120,27 @@ export default function SettingsPanel({
 
         <div className="mt-4 border-t border-secondary/60 pt-4">
           <p className="mb-2 text-xs font-semibold text-text/70">
-            การจัดวางรูปบนหน้า A4
+            อัตราส่วนหน้า
           </p>
           <div className="grid grid-cols-2 gap-2">
             {[
-              ["contain", "เต็มภาพ", "ไม่ตัดขอบ (อาจมีขอบขาว)"],
-              ["cover", "เต็มหน้า", "เติมเต็มหน้า (อาจตัดขอบ)"],
+              [
+                "image",
+                "ตามรูป",
+                "ไม่ฟิก A4 · ได้รูปครบเต็มแผ่น",
+              ],
+              [
+                "a4",
+                "A4 แนวตั้ง",
+                "บังคับ 210 × 297 mm (อาจมีขอบขาว)",
+              ],
             ].map(([value, title, hint]) => {
-              const active = (settings.imageFit || "contain") === value;
+              const active = (settings.pageAspect || "image") === value;
               return (
                 <button
                   key={value}
                   type="button"
-                  onClick={() => onSettingChange("imageFit", value)}
+                  onClick={() => onSettingChange("pageAspect", value)}
                   className={`rounded-2xl border px-3 py-2.5 text-left transition ${
                     active
                       ? "border-primary bg-secondary/50 shadow-soft"
@@ -150,6 +158,45 @@ export default function SettingsPanel({
             })}
           </div>
         </div>
+
+        {(settings.pageAspect || "image") === "a4" ? (
+          <div className="mt-4 border-t border-secondary/60 pt-4">
+            <p className="mb-2 text-xs font-semibold text-text/70">
+              การจัดวางรูปบนหน้า A4
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ["contain", "เต็มภาพ", "ไม่ตัดขอบ (อาจมีขอบขาว)"],
+                ["cover", "เต็มหน้า", "เติมเต็มหน้า (อาจตัดขอบ)"],
+              ].map(([value, title, hint]) => {
+                const active = (settings.imageFit || "contain") === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => onSettingChange("imageFit", value)}
+                    className={`rounded-2xl border px-3 py-2.5 text-left transition ${
+                      active
+                        ? "border-primary bg-secondary/50 shadow-soft"
+                        : "border-secondary/80 bg-background hover:border-primary/40"
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold text-text">
+                      {title}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-text/55">
+                      {hint}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <p className="mt-3 rounded-2xl bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800">
+            แผ่นจิ๊กซอว์ชิดขอบรูปเต็มแผ่น — ไม่มีขอบขาว
+          </p>
+        )}
 
         <div className="mt-4 space-y-2 border-t border-secondary/60 pt-4">
           {[

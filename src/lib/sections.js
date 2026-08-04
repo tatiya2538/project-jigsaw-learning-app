@@ -14,7 +14,7 @@ export const SECTION_LABELS = [
   { key: "audio", label: "เสียงบรรยาย" },
   { key: "biography", label: "ฉันคือใคร" },
   { key: "timeline", label: "เหตุการณ์สำคัญ" },
-  { key: "virtues", label: "คุณธรรมที่ได้รับ" },
+  { key: "virtues", label: "คุณธรรมที่ควรถือเป็นแบบอย่าง" },
   { key: "lifeLesson", label: "ข้อคิดในชีวิตประจำวัน" },
   { key: "discussions", label: "คำถามชวนคิด" },
   { key: "quiz", label: "Mini Quiz" },

@@ -10,7 +10,7 @@ import {
 } from "../../lib/jigsaw/exporter";
 import { generatePuzzle } from "../../lib/jigsaw/generator";
 import {
-  A4_PORTRAIT,
+  buildPageSize,
   getPuzzleTemplate,
   listPuzzleTemplates,
 } from "../../lib/jigsaw/templates";
@@ -38,9 +38,19 @@ export default function JigsawGenerator() {
     [templateId],
   );
 
+  const page = useMemo(
+    () =>
+      buildPageSize({
+        pageAspect: settings.pageAspect || "image",
+        imageWidth: image?.width,
+        imageHeight: image?.height,
+      }),
+    [settings.pageAspect, image?.width, image?.height],
+  );
+
   const puzzle = useMemo(
-    () => generatePuzzle(template, settings, A4_PORTRAIT),
-    [template, settings],
+    () => generatePuzzle(template, settings, page),
+    [template, settings, page],
   );
 
   useEffect(() => {
@@ -49,10 +59,44 @@ export default function JigsawGenerator() {
     };
   }, [image?.url]);
 
+  // ถ้าเลือกตามรูปแต่ยังไม่มีขนาด — อ่านจาก URL ให้เอง
+  useEffect(() => {
+    if (
+      (settings.pageAspect || "image") !== "image" ||
+      !image?.url ||
+      (image.width && image.height)
+    ) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const img = new window.Image();
+    img.onload = () => {
+      if (cancelled) return;
+      setImage((prev) =>
+        prev && prev.url === image.url
+          ? {
+              ...prev,
+              width: img.naturalWidth,
+              height: img.naturalHeight,
+            }
+          : prev,
+      );
+    };
+    img.src = image.url;
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.pageAspect, image?.url, image?.width, image?.height]);
+
   function handleTemplateChange(nextId) {
     const next = getPuzzleTemplate(nextId);
     setTemplateId(next.id);
-    setSettings({ ...next.defaults });
+    setSettings((prev) => ({
+      ...next.defaults,
+      pageAspect: prev.pageAspect || next.defaults.pageAspect || "image",
+      imageFit: prev.imageFit || next.defaults.imageFit,
+    }));
     setMessage("");
     setError("");
   }
@@ -70,7 +114,15 @@ export default function JigsawGenerator() {
     if (image?.url) URL.revokeObjectURL(image.url);
     setImage(payload);
     setError("");
-    setMessage(payload ? `อัปโหลด “${payload.name}” สำเร็จ` : "");
+    setMessage(
+      payload
+        ? `อัปโหลด “${payload.name}” สำเร็จ${
+            payload.width && payload.height
+              ? ` (${payload.width}×${payload.height})`
+              : ""
+          }`
+        : "",
+    );
   }
 
   function handleClearImage() {
@@ -86,6 +138,14 @@ export default function JigsawGenerator() {
   async function runExport(format, exportFn, successNote) {
     if (!image?.url) {
       setError("กรุณาอัปโหลดรูปก่อนส่งออก");
+      return;
+    }
+
+    if (
+      (settings.pageAspect || "image") === "image" &&
+      (!image.width || !image.height)
+    ) {
+      setError("ไม่พบขนาดรูป — ลองอัปโหลดใหม่เพื่อใช้โหมดตามรูป");
       return;
     }
 
@@ -114,12 +174,25 @@ export default function JigsawGenerator() {
     }
   }
 
+  const pageLabel =
+    (settings.pageAspect || "image") === "image"
+      ? "ตามอัตราส่วนรูป"
+      : "A4";
+
   function handleExportDocx() {
-    return runExport("docx", exportPuzzleToDocx, "พิมพ์บนกระดาษ A4 ได้เลย");
+    return runExport(
+      "docx",
+      exportPuzzleToDocx,
+      `หน้า${pageLabel} พร้อมพิมพ์`,
+    );
   }
 
   function handleExportPng() {
-    return runExport("png", exportPuzzleToPng, "ภาพ A4 ความละเอียดพิมพ์ (~300 DPI)");
+    return runExport(
+      "png",
+      exportPuzzleToPng,
+      `ภาพ${pageLabel} ความละเอียดพิมพ์ (~300 DPI)`,
+    );
   }
 
   function handleExportPieces() {
@@ -193,6 +266,7 @@ export default function JigsawGenerator() {
           imageUrl={image?.url}
           puzzle={puzzle}
           settings={settings}
+          page={page}
         />
       </div>
     </div>

@@ -11,9 +11,19 @@ const ACCEPT = {
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
+function readImageSize(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () =>
+      resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => reject(new Error("อ่านขนาดรูปไม่สำเร็จ"));
+    img.src = url;
+  });
+}
+
 export default function UploadPanel({ imageUrl, fileName, onImageChange, onClear }) {
   const onDrop = useCallback(
-    (accepted, rejected) => {
+    async (accepted, rejected) => {
       if (rejected?.length) {
         const code = rejected[0]?.errors?.[0]?.code;
         if (code === "file-too-large") {
@@ -32,7 +42,22 @@ export default function UploadPanel({ imageUrl, fileName, onImageChange, onClear
       if (!file) return;
 
       const url = URL.createObjectURL(file);
-      onImageChange({ url, file, name: file.name }, null);
+      try {
+        const size = await readImageSize(url);
+        onImageChange(
+          {
+            url,
+            file,
+            name: file.name,
+            width: size.width,
+            height: size.height,
+          },
+          null,
+        );
+      } catch {
+        URL.revokeObjectURL(url);
+        onImageChange(null, "อ่านขนาดรูปไม่สำเร็จ");
+      }
     },
     [onImageChange],
   );
@@ -48,7 +73,7 @@ export default function UploadPanel({ imageUrl, fileName, onImageChange, onClear
     <section className="rounded-3xl bg-white p-5 shadow-card">
       <h2 className="text-base font-bold text-text">1. อัปโหลดรูปภาพ</h2>
       <p className="mt-1 text-xs text-text/55">
-        JPG · PNG · WEBP · สูงสุด 20MB · ปรับสเกลพอดี A4 แนวตั้งอัตโนมัติ
+        JPG · PNG · WEBP · สูงสุด 20MB · เลือกอัตราส่วน A4 หรือตามรูปได้
       </p>
 
       {imageUrl ? (
@@ -87,7 +112,9 @@ export default function UploadPanel({ imageUrl, fileName, onImageChange, onClear
           <p className="text-sm font-semibold text-text">
             {isDragActive ? "วางไฟล์ที่นี่" : "ลากวางรูป หรือคลิกเพื่อเลือก"}
           </p>
-          <p className="mt-1 text-xs text-text/50">รูปจะถูกขยาย/ย่อให้เต็มหน้า A4</p>
+          <p className="mt-1 text-xs text-text/50">
+            จากนั้นเลือกอัตราส่วนหน้าในตั้งค่า
+          </p>
         </div>
       )}
     </section>
