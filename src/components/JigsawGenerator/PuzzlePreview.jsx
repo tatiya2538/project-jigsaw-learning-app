@@ -7,10 +7,12 @@ import { A4_PORTRAIT } from "../../lib/jigsaw/templates";
 import PuzzleCanvas from "./PuzzleCanvas";
 
 const PuzzlePreview = forwardRef(function PuzzlePreview(
-  { imageUrl, puzzle, settings },
+  { imageUrl, puzzle, settings, page },
   ref,
 ) {
-  const { width, height } = A4_PORTRAIT;
+  const width = page?.width || A4_PORTRAIT.width;
+  const height = page?.height || A4_PORTRAIT.height;
+  const isImageAspect = (settings?.pageAspect || page?.aspect) === "image";
   const shellRef = useRef(null);
   const [scale, setScale] = useState(1);
 
@@ -29,17 +31,25 @@ const PuzzlePreview = forwardRef(function PuzzlePreview(
     return () => observer.disconnect();
   }, [width]);
 
+  const badge = isImageAspect
+    ? `${page?.imageWidth || "?"} × ${page?.imageHeight || "?"} px`
+    : "210 × 297 mm";
+
   return (
     <section className="rounded-3xl bg-white p-5 shadow-card">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-bold text-text">พรีวิว A4</h2>
+          <h2 className="text-base font-bold text-text">
+            {isImageAspect ? "พรีวิวตามรูป" : "พรีวิว A4"}
+          </h2>
           <p className="mt-0.5 text-xs text-text/55">
-            แนวตั้ง · อัปเดตทันทีเมื่อเปลี่ยนการตั้งค่า
+            {isImageAspect
+              ? "อัตราส่วนตามรูปที่อัปโหลด · อัปเดตทันที"
+              : "แนวตั้ง · อัปเดตทันทีเมื่อเปลี่ยนการตั้งค่า"}
           </p>
         </div>
         <span className="rounded-full bg-secondary/60 px-3 py-1 text-[11px] font-semibold text-text/70">
-          210 × 297 mm
+          {badge}
         </span>
       </div>
 
@@ -68,7 +78,7 @@ const PuzzlePreview = forwardRef(function PuzzlePreview(
                 src={imageUrl}
                 alt="Puzzle preview"
                 className={`absolute inset-0 h-full w-full ${
-                  settings?.imageFit === "cover"
+                  isImageAspect || settings?.imageFit === "cover"
                     ? "object-cover"
                     : "object-contain"
                 }`}
@@ -77,7 +87,7 @@ const PuzzlePreview = forwardRef(function PuzzlePreview(
             ) : (
               <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-secondary/30 to-background">
                 <p className="max-w-[14rem] text-center text-sm text-text/50">
-                  อัปโหลดรูปเพื่อดูพรีวิวจิ๊กซอว์บนหน้า A4
+                  อัปโหลดรูปเพื่อดูพรีวิวจิ๊กซอว์
                 </p>
               </div>
             )}

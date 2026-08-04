@@ -4,7 +4,7 @@ export default function VirtueCard({ virtues }) {
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 text-center animate-fade-in">
           <h2 className="text-2xl font-bold text-text sm:text-3xl">
-            คุณธรรมที่ได้รับ
+            คุณธรรมที่ควรถือเป็นแบบอย่าง
           </h2>
           <p className="mt-2 text-text/70">บทเรียนใจที่นำไปใช้ได้ทุกวัน</p>
           <div className="mx-auto mt-3 h-1.5 w-16 rounded-full bg-accent" />
