@@ -9,7 +9,7 @@ function clamp(value, min, max) {
 }
 
 function contentBox(page) {
-  const margin = page.margin ?? 24;
+  const margin = page.margin ?? 0;
   return {
     x: margin,
     y: margin,

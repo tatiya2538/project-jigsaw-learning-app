@@ -34,16 +34,13 @@ export default async function CharacterPage({
     <main className="min-h-screen">
       {isAdmin ? (
         <div className="sticky top-0 z-30 border-b border-secondary/50 bg-amber-50/95 px-4 py-2 text-center text-xs font-medium text-amber-900 backdrop-blur-sm sm:px-6">
-          โหมด Admin — กดปุ่ม Capture ที่มุมขวาของแต่ละส่วนเพื่อบันทึกรูปไปพิมพ์เป็นผลงาน
+          โหมด Admin — กดปุ่ม Capture
+          ที่มุมขวาของแต่ละส่วนเพื่อบันทึกรูปไปพิมพ์เป็นผลงาน
         </div>
       ) : null}
 
       {sections.hero ? (
-        <SectionCapture
-          enabled={isAdmin}
-          label="hero"
-          filePrefix={filePrefix}
-        >
+        <SectionCapture enabled={isAdmin} label="hero" filePrefix={filePrefix}>
           <Hero
             name={characterData.name}
             shortTitle={characterData.shortTitle}
@@ -70,10 +67,12 @@ export default async function CharacterPage({
             />
           ) : (
             <TextToSpeechControls
-              title={characterData.audio?.title || `เรื่องราวของ${characterData.name}`}
+              title={
+                characterData.audio?.title ||
+                `เรื่องราวของ${characterData.name}`
+              }
               subtitle={
-                characterData.audio?.subtitle ||
-                "อ่านชีวประวัติให้นักเรียนฟัง"
+                characterData.audio?.subtitle || "อ่านชีวประวัติให้นักเรียนฟัง"
               }
               paragraphs={characterData.biography?.paragraphs || []}
               tts={characterData.audio?.tts || null}
@@ -111,7 +110,7 @@ export default async function CharacterPage({
       {sections.virtues ? (
         <SectionCapture
           enabled={isAdmin}
-          label="คุณธรรมที่ได้รับ"
+          label="คุณธรรมที่ควรถือเป็นแบบอย่าง"
           filePrefix={filePrefix}
         >
           <VirtueCard virtues={characterData.virtues} />

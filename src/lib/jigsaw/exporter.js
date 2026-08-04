@@ -4,7 +4,10 @@
  * PDF / PNG / SVG hooks remain for future formats.
  */
 
-import { A4_PORTRAIT } from "./templates";
+import { A4_PORTRAIT, getPrintSize } from "./templates";
+
+/** 1 CSS px @ 96 DPI → EMUs (docx page size) */
+const PX_TO_EMU = 914400 / 96;
 
 /** A4 in EMUs: 1 inch = 914400 EMUs; A4 = 210×297 mm */
 const A4_EMU = {
@@ -17,6 +20,16 @@ export const A4_PRINT_PX = {
   width: 2480,
   height: 3508,
 };
+
+function pageToEmu(page) {
+  if (!page?.width || !page?.height || page.aspect === "a4") {
+    return { ...A4_EMU };
+  }
+  return {
+    width: Math.round(page.width * PX_TO_EMU),
+    height: Math.round(page.height * PX_TO_EMU),
+  };
+}
 
 function downloadBlob(blob, fileName) {
   const url = URL.createObjectURL(blob);
@@ -62,38 +75,47 @@ export async function renderPuzzlePngBlob({
   imageUrl,
   puzzle,
   settings,
-  width = A4_PRINT_PX.width,
-  height = A4_PRINT_PX.height,
-}) {
+  width,
+  height,
+} = {}) {
   if (!imageUrl) throw new Error("กรุณาอัปโหลดรูปก่อนส่งออก");
   if (!puzzle?.pieces?.length) throw new Error("ไม่พบชิ้นส่วนจิ๊กซอว์");
 
+  const page = puzzle.page || A4_PORTRAIT;
+  const print = getPrintSize(page);
+  const outW = width || print.width;
+  const outH = height || print.height;
+
   const img = await loadImage(imageUrl);
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("เบราว์เซอร์ไม่รองรับการวาด canvas");
 
-  const pageW = puzzle.page?.width || A4_PORTRAIT.width;
-  const pageH = puzzle.page?.height || A4_PORTRAIT.height;
-  const scaleX = width / pageW;
-  const scaleY = height / pageH;
+  const pageW = page.width || A4_PORTRAIT.width;
+  const pageH = page.height || A4_PORTRAIT.height;
+  const scaleX = outW / pageW;
+  const scaleY = outH / pageH;
 
   const {
     borderWidth = 1.5,
     borderColor = "#ffffff",
     imageFit = "contain",
+    pageAspect = "a4",
     showCuttingLine = true,
     showPieceNumber = false,
-    showOuterBorder = true,
+    showOuterBorder = false,
   } = settings || {};
 
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, height);
-  drawImageFit(ctx, img, 0, 0, width, height, imageFit);
+  // เมื่อหน้าตาม ratio รูป ใช้ cover ให้เต็มแผ่น (ไม่มีขอบขาว)
+  const fit = pageAspect === "image" ? "cover" : imageFit;
 
-  const margin = (puzzle.page?.margin ?? 24) * scaleX;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, outW, outH);
+  drawImageFit(ctx, img, 0, 0, outW, outH, fit);
+
+  const margin = (page.margin ?? 0) * scaleX;
   const strokeW = Math.max(1, borderWidth * scaleX);
 
   ctx.save();
@@ -106,8 +128,8 @@ export async function renderPuzzlePngBlob({
     ctx.strokeRect(
       margin,
       margin,
-      width - margin * 2,
-      height - margin * 2,
+      outW - margin * 2,
+      outH - margin * 2,
     );
   }
 
@@ -125,11 +147,11 @@ export async function renderPuzzlePngBlob({
   if (showPieceNumber) {
     const radius = Math.max(
       14,
-      Math.min(width, height) / (puzzle.pieces.length + 8),
+      Math.min(outW, outH) / (puzzle.pieces.length + 8),
     );
     const fontSize = Math.max(
       16,
-      Math.min(width, height) / (puzzle.pieces.length + 6),
+      Math.min(outW, outH) / (puzzle.pieces.length + 6),
     );
     ctx.font = `700 ${fontSize}px Sarabun, sans-serif`;
     ctx.textAlign = "center";
@@ -180,12 +202,14 @@ export async function exportPuzzleToDocx({
   const { AlignmentType, Document, ImageRun, Packer, Paragraph } =
     await import("docx");
 
+  const page = puzzle?.page || A4_PORTRAIT;
   const pngBlob = await renderPuzzlePngBlob({
     imageUrl,
     puzzle,
     settings,
   });
   const bytes = await blobToUint8Array(pngBlob);
+  const pageEmu = pageToEmu(page);
 
   const doc = new Document({
     sections: [
@@ -193,8 +217,8 @@ export async function exportPuzzleToDocx({
         properties: {
           page: {
             size: {
-              width: A4_EMU.width,
-              height: A4_EMU.height,
+              width: pageEmu.width,
+              height: pageEmu.height,
             },
             margin: {
               top: 0,
@@ -212,8 +236,8 @@ export async function exportPuzzleToDocx({
               new ImageRun({
                 data: bytes,
                 transformation: {
-                  width: 794,
-                  height: 1123,
+                  width: page.width || A4_PORTRAIT.width,
+                  height: page.height || A4_PORTRAIT.height,
                 },
                 type: "png",
               }),
@@ -267,13 +291,17 @@ export async function renderPiecePngBlob({
   puzzle,
   settings,
   piece,
-  pageWidth = A4_PRINT_PX.width,
-  pageHeight = A4_PRINT_PX.height,
+  pageWidth,
+  pageHeight,
 }) {
-  const pageW = puzzle.page?.width || A4_PORTRAIT.width;
-  const pageH = puzzle.page?.height || A4_PORTRAIT.height;
-  const scaleX = pageWidth / pageW;
-  const scaleY = pageHeight / pageH;
+  const page = puzzle.page || A4_PORTRAIT;
+  const print = getPrintSize(page);
+  const outW = pageWidth || print.width;
+  const outH = pageHeight || print.height;
+  const pageW = page.width || A4_PORTRAIT.width;
+  const pageH = page.height || A4_PORTRAIT.height;
+  const scaleX = outW / pageW;
+  const scaleY = outH / pageH;
 
   const pad = 8;
   const bbox = piece.bbox || {
@@ -297,10 +325,12 @@ export async function renderPiecePngBlob({
     borderWidth = 1.5,
     borderColor = "#ffffff",
     imageFit = "contain",
+    pageAspect = "a4",
     showCuttingLine = true,
     showPieceNumber = false,
   } = settings || {};
 
+  const fit = pageAspect === "image" ? "cover" : imageFit;
   const path = new Path2D(piece.path);
 
   ctx.save();
@@ -310,8 +340,8 @@ export async function renderPiecePngBlob({
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.translate(-bx, -by);
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, pageWidth, pageHeight);
-  drawImageFit(ctx, img, 0, 0, pageWidth, pageHeight, imageFit);
+  ctx.fillRect(0, 0, outW, outH);
+  drawImageFit(ctx, img, 0, 0, outW, outH, fit);
   ctx.restore();
 
   if (showCuttingLine) {

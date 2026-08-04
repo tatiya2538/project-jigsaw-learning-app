@@ -20,7 +20,7 @@ export default function PuzzleCanvas({
     showOuterBorder = true,
   } = settings || {};
 
-  const margin = puzzle.page?.margin ?? 24;
+  const margin = puzzle.page?.margin ?? 0;
   const contentW = width - margin * 2;
   const contentH = height - margin * 2;
 
