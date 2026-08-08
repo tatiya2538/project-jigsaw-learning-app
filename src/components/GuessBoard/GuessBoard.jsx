@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useGuessBoard } from "../../hooks/useGuessBoard";
 
 import ConfettiBurst from "../game/ConfettiBurst";
+import GameQrCodeButton from "../game/GameQrCodeButton";
 
 import ClueCard from "./ClueCard";
 import PowerPointExporter from "./PowerPointExporter";
@@ -47,6 +48,13 @@ export default function GuessBoard() {
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <GameQrCodeButton
+              path="/guess-board"
+              title="QR Code เกมเปิดแผ่นป้ายคุณสมบัติ"
+              description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
+              downloadName="qr-guess-board"
+              buttonClassName="rounded-2xl border border-sky-300/30 bg-sky-400/15 px-4 py-2 text-sm font-bold text-sky-100 shadow-lg backdrop-blur-md disabled:opacity-50"
+            />
             {game.phase !== "setup" ? (
               <QuestionIndicator label={game.progressLabel} />
             ) : null}
