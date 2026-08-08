@@ -12,10 +12,11 @@ const nextBin = path.join(
   "next",
 );
 
-const nodeArgs =
-  process.platform === "win32"
-    ? ["--use-system-ca", nextBin, "dev"]
-    : [nextBin, "dev"];
-
-const result = spawnSync("node", nodeArgs, { stdio: "inherit" });
+const result = spawnSync("node", [nextBin, "dev"], {
+  stdio: "inherit",
+  env:
+    process.platform === "win32"
+      ? { ...process.env, NODE_USE_SYSTEM_CA: "1" }
+      : process.env,
+});
 process.exit(result.status ?? 1);
