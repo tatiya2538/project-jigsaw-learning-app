@@ -12,6 +12,7 @@ import CharacterReveal from "./CharacterReveal";
 import ConfettiBurst from "./ConfettiBurst";
 import GameHeader from "./GameHeader";
 import GameOverModal from "./GameOverModal";
+import GameQrCodeButton from "./GameQrCodeButton";
 import QuestionCard from "./QuestionCard";
 import QuestionIndicator from "./QuestionIndicator";
 import ScoreBoard from "./ScoreBoard";
@@ -93,6 +94,12 @@ export default function ClassroomGame() {
             ← หน้าแรก
           </Link>
           <div className="flex flex-wrap gap-2">
+            <GameQrCodeButton
+              path="/game"
+              title='QR Code เกม "ฉันคือใคร?"'
+              description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
+              downloadName="qr-whoami-game"
+            />
             <a
               href="/game/who-am-i-classroom.pptx"
               download

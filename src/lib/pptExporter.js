@@ -184,7 +184,7 @@ export async function exportGuessBoardPptx(
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: "WIDE", width: 13.333, height: 7.5 });
   pptx.layout = "WIDE";
-  pptx.author = "ศูนย์สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา";
+  pptx.author = "สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา";
   pptx.title = "เกมเปิดแผ่นป้ายคุณสมบัติ";
 
   const endingSlide =

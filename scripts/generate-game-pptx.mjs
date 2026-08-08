@@ -279,7 +279,7 @@ async function buildPresentation() {
   const pptx = new PptxGenJS();
   pptx.defineLayout({ name: "WIDE", width: W, height: H });
   pptx.layout = "WIDE";
-  pptx.author = "ศูนย์สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา";
+  pptx.author = "สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา";
   pptx.title = 'เกมทาย "ฉันคือใคร?" Classroom Edition';
 
   /** Precompute slide numbers (1-based for hyperlinks) */
