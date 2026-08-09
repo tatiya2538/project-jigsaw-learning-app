@@ -204,6 +204,31 @@ export async function getGameEntry(id, { activeOnly = false } = {}) {
   return entry;
 }
 
+// ไฟล์เสียงตัวละครใช้ชื่อ path คงที่ (เช่น kondanna.wav) บน Blob
+// เวลาอัปโหลดทับไฟล์เดิม CDN/browser cache เดิม (สูงสุด 1 เดือน) จะยังส่งไฟล์เก่าอยู่
+// เลย HEAD เช็ค ETag/Last-Modified ปัจจุบันมาแปะเป็น query string เพื่อบังคับให้โหลดไฟล์ใหม่
+// ทันทีที่เนื้อหาไฟล์เปลี่ยนจริง โดยไม่ต้องให้ผู้ใช้ล้าง cache เอง
+async function getBlobVersionTag(url) {
+  if (!url) return null;
+
+  try {
+    const response = await fetch(url, { method: "HEAD", cache: "no-store" });
+    if (!response.ok) return null;
+
+    const tag =
+      response.headers.get("etag") || response.headers.get("last-modified");
+    return tag ? tag.replace(/"/g, "") : null;
+  } catch {
+    return null;
+  }
+}
+
+function withCacheBustedVersion(url, version) {
+  if (!url || !version) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}v=${encodeURIComponent(version)}`;
+}
+
 export async function getCharacterEntry(slug, { activeOnly = false } = {}) {
   const catalog = await getCatalog();
   const entry = catalog.characters.find((item) => item.slug === slug);
@@ -211,11 +236,13 @@ export async function getCharacterEntry(slug, { activeOnly = false } = {}) {
   if (activeOnly && entry.active === false) return null;
 
   const local = getLocalCharacter(slug);
+  const audio = entry.audio || local?.audio || null;
+  const audioVersion = await getBlobVersionTag(audio);
 
   return {
     ...entry,
     image: entry.image || local?.image || defaultCharacterImage(slug),
-    audio: entry.audio || local?.audio || null,
+    audio: withCacheBustedVersion(audio, audioVersion),
     data: local?.data || null,
     isLocalSeed: Boolean(local),
   };
