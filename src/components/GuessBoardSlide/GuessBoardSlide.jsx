@@ -34,7 +34,7 @@ function CoverSlide() {
   return (
     <div className="flex flex-col items-center justify-center text-center">
       <h3 className="mb-2 text-[clamp(0.85rem,2vw,1.5rem)] font-semibold tracking-wide text-[#10B981]">
-        ศูนย์สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา
+        สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา
       </h3>
       <h1
         className={`mb-4 text-[clamp(1.75rem,6vw,4.5rem)] font-bold leading-tight ${styles.titleGold}`}
@@ -196,7 +196,7 @@ function ClosingSlide() {
       </p>
       <div className="mb-[3vw] h-[0.3vw] w-[10vw] rounded-full bg-[#10B981]" />
       <h3 className="text-[clamp(0.95rem,2.5vw,1.75rem)] font-semibold text-[#10B981]">
-        ศูนย์สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา
+        สื่อการเรียนรู้ดิจิทัลพระพุทธศาสนา
       </h3>
     </div>
   );
