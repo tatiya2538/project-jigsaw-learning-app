@@ -18,6 +18,15 @@ export const DEFAULT_GAMES = [
     active: true,
     order: 2,
   },
+  {
+    id: "guess-board-slide",
+    label: "เกมเปิดแผ่นป้ายทายคุณสมบัติ (สไลด์ง่าย)",
+    href: "/guess-board-slide",
+    emoji: "🎴",
+    tone: "from-amber-400 to-orange-500",
+    active: true,
+    order: 3,
+  },
 ];
 
 export function buildDefaultGameEntries() {
