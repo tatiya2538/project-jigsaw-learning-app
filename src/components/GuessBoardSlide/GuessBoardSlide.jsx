@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { getGuessBoardSlideItems } from "../../data/guessBoardData";
 
@@ -191,13 +191,66 @@ function ClosingSlide() {
   );
 }
 
+function getFullscreenElement() {
+  return (
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.msFullscreenElement ||
+    null
+  );
+}
+
 export default function GuessBoardSlide() {
   const items = useMemo(() => getGuessBoardSlideItems(), []);
   const slides = useMemo(() => buildSlides(items), [items]);
 
+  const pageRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [openedMap, setOpenedMap] = useState({});
   const [qrMap, setQrMap] = useState({});
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    function handleFullscreenChange() {
+      setIsFullscreen(Boolean(getFullscreenElement()));
+    }
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange,
+      );
+      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
+    };
+  }, []);
+
+  async function toggleFullscreen() {
+    const node = pageRef.current;
+    if (!node) return;
+
+    try {
+      if (!getFullscreenElement()) {
+        const request =
+          node.requestFullscreen ||
+          node.webkitRequestFullscreen ||
+          node.msRequestFullscreen;
+        await request?.call(node);
+      } else {
+        const exit =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.msExitFullscreen;
+        await exit?.call(document);
+      }
+    } catch {
+      // เบราว์เซอร์บางตัว/บางอุปกรณ์ไม่รองรับ Fullscreen API — ปล่อยผ่านเงียบๆ
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -250,11 +303,14 @@ export default function GuessBoardSlide() {
         goNext();
       } else if (event.key === "ArrowLeft") {
         goPrev();
+      } else if (event.key === "f" || event.key === "F") {
+        toggleFullscreen();
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slides.length]);
 
   function toggleClue(itemId, clueIndex) {
@@ -270,21 +326,34 @@ export default function GuessBoardSlide() {
   }
 
   return (
-    <div className={styles.page}>
+    <div ref={pageRef} className={styles.page}>
       <div className={styles.topBar}>
-        <Link
-          href="/"
-          className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-text shadow-soft backdrop-blur-md"
-        >
-          ← หน้าแรก
-        </Link>
-        <GameQrCodeButton
-          path="/guess-board-slide"
-          title="QR Code เกมเปิดแผ่นป้ายทายคุณสมบัติ"
-          description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
-          downloadName="qr-guess-board-slide"
-          buttonClassName="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md disabled:opacity-60"
-        />
+        <div className="flex flex-wrap gap-2">
+          {!isFullscreen ? (
+            <Link
+              href="/"
+              className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-text shadow-soft backdrop-blur-md"
+            >
+              ← หน้าแรก
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md"
+          >
+            {isFullscreen ? "ออกจากเต็มจอ ✕" : "เต็มจอ ⛶"}
+          </button>
+        </div>
+        {!isFullscreen ? (
+          <GameQrCodeButton
+            path="/guess-board-slide"
+            title="QR Code เกมเปิดแผ่นป้ายทายคุณสมบัติ"
+            description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
+            downloadName="qr-guess-board-slide"
+            buttonClassName="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md disabled:opacity-60"
+          />
+        ) : null}
       </div>
 
       <div className={styles.presentationContainer}>
