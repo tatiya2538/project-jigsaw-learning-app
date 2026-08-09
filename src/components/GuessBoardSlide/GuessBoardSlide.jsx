@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { getGuessBoardSlideItems } from "../../data/guessBoardData";
 
@@ -191,78 +191,13 @@ function ClosingSlide() {
   );
 }
 
-function getFullscreenElement() {
-  return (
-    document.fullscreenElement ||
-    document.webkitFullscreenElement ||
-    document.msFullscreenElement ||
-    null
-  );
-}
-
 export default function GuessBoardSlide() {
   const items = useMemo(() => getGuessBoardSlideItems(), []);
   const slides = useMemo(() => buildSlides(items), [items]);
 
-  const pageRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [openedMap, setOpenedMap] = useState({});
   const [qrMap, setQrMap] = useState({});
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  // เบราว์เซอร์ไม่ยอมให้เข้าเต็มจออัตโนมัติตอนโหลดหน้า (ต้องมี user gesture)
-  // เลยต้องมีหน้าจอเริ่มต้นให้กดคลิกครั้งเดียว แล้วเข้าเต็มจอทันทีในคลิกนั้น
-  const [hasStarted, setHasStarted] = useState(false);
-
-  useEffect(() => {
-    function handleFullscreenChange() {
-      setIsFullscreen(Boolean(getFullscreenElement()));
-    }
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener(
-        "webkitfullscreenchange",
-        handleFullscreenChange,
-      );
-      document.removeEventListener("MSFullscreenChange", handleFullscreenChange);
-    };
-  }, []);
-
-  async function toggleFullscreen() {
-    const node = pageRef.current;
-    if (!node) return;
-
-    try {
-      if (!getFullscreenElement()) {
-        const request =
-          node.requestFullscreen ||
-          node.webkitRequestFullscreen ||
-          node.msRequestFullscreen;
-        await request?.call(node);
-      } else {
-        const exit =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.msExitFullscreen;
-        await exit?.call(document);
-      }
-    } catch {
-      // เบราว์เซอร์บางตัว/บางอุปกรณ์ไม่รองรับ Fullscreen API — ปล่อยผ่านเงียบๆ
-    }
-  }
-
-  async function handleStartFullscreen() {
-    await toggleFullscreen();
-    setHasStarted(true);
-  }
-
-  function handleStartWithoutFullscreen() {
-    setHasStarted(true);
-  }
 
   useEffect(() => {
     let cancelled = false;
@@ -360,17 +295,15 @@ export default function GuessBoardSlide() {
         goNext();
       } else if (event.key === "ArrowLeft") {
         goPrev();
-      } else if (event.key === "f" || event.key === "F") {
-        toggleFullscreen();
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-    // goNext/goPrev/toggleFullscreen are re-created every render (not memoized),
-    // so listing them here re-subscribes each render — needed so the handler
-    // always sees the latest currentSlide/openedMap instead of a stale closure.
-  }, [goNext, goPrev, toggleFullscreen]);
+    // goNext/goPrev are re-created every render (not memoized), so listing
+    // them here re-subscribes each render — needed so the handler always sees
+    // the latest currentSlide/openedMap instead of a stale closure.
+  }, [goNext, goPrev]);
 
   function toggleClue(itemId, clueIndex) {
     setOpenedMap((prev) => {
@@ -385,60 +318,21 @@ export default function GuessBoardSlide() {
   }
 
   return (
-    <div ref={pageRef} className={styles.page}>
-      {!hasStarted ? (
-        <div className="absolute inset-0 z-200 flex flex-col items-center justify-center gap-6 bg-[#222]/95 px-6 text-center backdrop-blur-sm">
-          <span className="text-5xl">🎴</span>
-          <h1 className="text-2xl font-bold text-white sm:text-3xl">
-            เกมเปิดแผ่นป้ายทายคุณสมบัติ
-          </h1>
-          <p className="max-w-md text-sm text-white/70 sm:text-base">
-            กดปุ่มด้านล่างเพื่อเริ่มนำเสนอแบบเต็มจอ เหมาะสำหรับฉายโปรเจกเตอร์ในห้องเรียน
-          </p>
-          <button
-            type="button"
-            onClick={handleStartFullscreen}
-            className="rounded-full bg-linear-to-r from-[#FDE68A] to-[#F59E0B] px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:scale-105"
-          >
-            ▶ เริ่มนำเสนอเต็มจอ
-          </button>
-          <button
-            type="button"
-            onClick={handleStartWithoutFullscreen}
-            className="text-sm font-medium text-white/60 underline underline-offset-4 hover:text-white"
-          >
-            เล่นแบบไม่เต็มจอ
-          </button>
-        </div>
-      ) : null}
-
+    <div className={styles.page}>
       <div className={styles.topBar}>
-        <div className="flex flex-wrap gap-2">
-          {!isFullscreen ? (
-            <Link
-              href="/"
-              className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-text shadow-soft backdrop-blur-md"
-            >
-              ← หน้าแรก
-            </Link>
-          ) : null}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md"
-          >
-            {isFullscreen ? "ออกจากเต็มจอ ✕" : "เต็มจอ ⛶"}
-          </button>
-        </div>
-        {!isFullscreen ? (
-          <GameQrCodeButton
-            path="/guess-board-slide"
-            title="QR Code เกมเปิดแผ่นป้ายทายคุณสมบัติ"
-            description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
-            downloadName="qr-guess-board-slide"
-            buttonClassName="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md disabled:opacity-60"
-          />
-        ) : null}
+        <Link
+          href="/"
+          className="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-text shadow-soft backdrop-blur-md"
+        >
+          ← หน้าแรก
+        </Link>
+        <GameQrCodeButton
+          path="/guess-board-slide"
+          title="QR Code เกมเปิดแผ่นป้ายทายคุณสมบัติ"
+          description="ให้นักเรียนสแกนเพื่อเปิดหน้าเกมบนมือถือ"
+          downloadName="qr-guess-board-slide"
+          buttonClassName="rounded-2xl bg-white/90 px-4 py-2 text-sm font-semibold text-amber-700 shadow-soft backdrop-blur-md disabled:opacity-60"
+        />
       </div>
 
       <div className={styles.presentationContainer}>
