@@ -209,6 +209,9 @@ export default function GuessBoardSlide() {
   const [openedMap, setOpenedMap] = useState({});
   const [qrMap, setQrMap] = useState({});
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // เบราว์เซอร์ไม่ยอมให้เข้าเต็มจออัตโนมัติตอนโหลดหน้า (ต้องมี user gesture)
+  // เลยต้องมีหน้าจอเริ่มต้นให้กดคลิกครั้งเดียว แล้วเข้าเต็มจอทันทีในคลิกนั้น
+  const [hasStarted, setHasStarted] = useState(false);
 
   useEffect(() => {
     function handleFullscreenChange() {
@@ -250,6 +253,15 @@ export default function GuessBoardSlide() {
     } catch {
       // เบราว์เซอร์บางตัว/บางอุปกรณ์ไม่รองรับ Fullscreen API — ปล่อยผ่านเงียบๆ
     }
+  }
+
+  async function handleStartFullscreen() {
+    await toggleFullscreen();
+    setHasStarted(true);
+  }
+
+  function handleStartWithoutFullscreen() {
+    setHasStarted(true);
   }
 
   useEffect(() => {
@@ -374,6 +386,32 @@ export default function GuessBoardSlide() {
 
   return (
     <div ref={pageRef} className={styles.page}>
+      {!hasStarted ? (
+        <div className="absolute inset-0 z-200 flex flex-col items-center justify-center gap-6 bg-[#222]/95 px-6 text-center backdrop-blur-sm">
+          <span className="text-5xl">🎴</span>
+          <h1 className="text-2xl font-bold text-white sm:text-3xl">
+            เกมเปิดแผ่นป้ายทายคุณสมบัติ
+          </h1>
+          <p className="max-w-md text-sm text-white/70 sm:text-base">
+            กดปุ่มด้านล่างเพื่อเริ่มนำเสนอแบบเต็มจอ เหมาะสำหรับฉายโปรเจกเตอร์ในห้องเรียน
+          </p>
+          <button
+            type="button"
+            onClick={handleStartFullscreen}
+            className="rounded-full bg-linear-to-r from-[#FDE68A] to-[#F59E0B] px-8 py-4 text-lg font-bold text-white shadow-lg transition hover:scale-105"
+          >
+            ▶ เริ่มนำเสนอเต็มจอ
+          </button>
+          <button
+            type="button"
+            onClick={handleStartWithoutFullscreen}
+            className="text-sm font-medium text-white/60 underline underline-offset-4 hover:text-white"
+          >
+            เล่นแบบไม่เต็มจอ
+          </button>
+        </div>
+      ) : null}
+
       <div className={styles.topBar}>
         <div className="flex flex-wrap gap-2">
           {!isFullscreen ? (
