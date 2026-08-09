@@ -288,12 +288,57 @@ export default function GuessBoardSlide() {
     };
   }, [items]);
 
+  const activeSlide = slides[currentSlide];
+  const isHubSlide = activeSlide?.type === SLIDE_TYPE.HUB;
+  const hubOpenedSet = isHubSlide
+    ? openedMap[activeSlide.item.id] || new Set()
+    : null;
+  const hubAllOpened = isHubSlide
+    ? hubOpenedSet.size >= activeSlide.item.clues.length
+    : false;
+
+  /** ปุ่ม/คีย์ "ถัดไป" — ถ้ายังเปิดป้ายไม่ครบ ให้เปิดใบถัดไปตามลำดับก่อน แล้วค่อยไปสไลด์ถัดไป */
   function goNext() {
+    if (isHubSlide && !hubAllOpened) {
+      const totalClues = activeSlide.item.clues.length;
+      let nextIndex = 0;
+      while (hubOpenedSet.has(nextIndex) && nextIndex < totalClues) {
+        nextIndex += 1;
+      }
+      openClue(activeSlide.item.id, nextIndex);
+      return;
+    }
+
     setCurrentSlide((prev) => Math.min(prev + 1, slides.length - 1));
   }
 
   function goPrev() {
     setCurrentSlide((prev) => Math.max(prev - 1, 0));
+  }
+
+  function openClue(itemId, clueIndex) {
+    setOpenedMap((prev) => {
+      const nextSet = new Set(prev[itemId] || []);
+      nextSet.add(clueIndex);
+      return { ...prev, [itemId]: nextSet };
+    });
+  }
+
+  function openAllClues() {
+    if (!isHubSlide) return;
+    const totalClues = activeSlide.item.clues.length;
+    setOpenedMap((prev) => ({
+      ...prev,
+      [activeSlide.item.id]: new Set(
+        Array.from({ length: totalClues }, (_, index) => index),
+      ),
+    }));
+  }
+
+  /** ข้ามไปสไลด์เฉลยของข้อนี้ทันที ไม่ต้องรอเปิดป้ายครบ */
+  function revealAnswer() {
+    if (!isHubSlide) return;
+    setCurrentSlide((prev) => Math.min(prev + 1, slides.length - 1));
   }
 
   useEffect(() => {
@@ -310,8 +355,10 @@ export default function GuessBoardSlide() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slides.length]);
+    // goNext/goPrev/toggleFullscreen are re-created every render (not memoized),
+    // so listing them here re-subscribes each render — needed so the handler
+    // always sees the latest currentSlide/openedMap instead of a stale closure.
+  }, [goNext, goPrev, toggleFullscreen]);
 
   function toggleClue(itemId, clueIndex) {
     setOpenedMap((prev) => {
@@ -417,6 +464,25 @@ export default function GuessBoardSlide() {
         </div>
 
         <div className={styles.controls}>
+          {isHubSlide ? (
+            <>
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={openAllClues}
+                disabled={hubAllOpened}
+              >
+                🗂️ เปิดทุกแผ่น
+              </button>
+              <button
+                type="button"
+                className={styles.actionBtn}
+                onClick={revealAnswer}
+              >
+                ✅ เฉลย
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className={styles.navBtn}
@@ -431,7 +497,7 @@ export default function GuessBoardSlide() {
             onClick={goNext}
             disabled={currentSlide === slides.length - 1}
           >
-            ถัดไป →
+            {isHubSlide && !hubAllOpened ? "เปิดใบถัดไป →" : "ถัดไป →"}
           </button>
         </div>
       </div>
