@@ -211,3 +211,18 @@ export const guessBoardQuestions = buildQuestions(20);
 export function getGuessBoardQuestionCount() {
   return guessBoardQuestions.length;
 }
+
+/** ชุดข้อมูล 7 ข้อตามลำดับหลักสูตร (ไม่วนซ้ำ) — ใช้กับเกมเปิดแผ่นป้ายแบบสไลด์ */
+export function getGuessBoardSlideItems() {
+  return ROTATION.map((slug, index) => {
+    const base = CHARACTERS[slug];
+    return {
+      id: index + 1,
+      slug: base.slug,
+      name: base.character,
+      summary: base.summary,
+      image: base.image,
+      clues: [...base.clues],
+    };
+  });
+}
