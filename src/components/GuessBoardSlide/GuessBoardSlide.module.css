@@ -1,10 +1,8 @@
 .page {
-  min-height: 100vh;
+  height: 100vh;
+  width: 100vw;
   background-color: #222;
   margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   overflow: hidden;
   position: relative;
   color: #374151;
@@ -29,19 +27,19 @@
 }
 
 .presentationContainer {
-  width: 100vw;
-  height: 56.25vw;
-  max-height: 100vh;
-  max-width: 177.78vh;
+  width: 100%;
+  height: 100%;
   background-color: #fffdf7;
   position: relative;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   overflow: hidden;
   background-image: radial-gradient(
     circle at 50% -20%,
     #ffffff 0%,
     #fffdf7 70%
   );
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .bgOrnament {
@@ -72,7 +70,8 @@
   justify-content: center;
   align-items: center;
   z-index: 1;
-  padding: 4vw;
+  padding: clamp(1rem, 4vw, 3rem);
+  padding-bottom: clamp(4.5rem, 9vw, 6rem);
   box-sizing: border-box;
   transform: scale(0.98);
 }
@@ -87,7 +86,7 @@
 .flipCardContainer {
   perspective: 1500px;
   width: 100%;
-  height: 35vh;
+  height: min(35vh, 30vw);
   cursor: pointer;
 }
 
@@ -129,7 +128,7 @@
 }
 
 .flipCardFront span {
-  font-size: 5vw;
+  font-size: clamp(1.25rem, 5vw, 3rem);
   font-weight: 700;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
@@ -142,28 +141,31 @@
 }
 
 .flipCardBack p {
-  font-size: 1.8vw;
+  font-size: clamp(0.65rem, 1.8vw, 1.25rem);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
   word-break: break-word;
 }
 
 .controls {
   position: absolute;
-  bottom: 2vw;
-  right: 2vw;
+  bottom: clamp(0.5rem, 2vw, 1.5rem);
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  left: clamp(0.5rem, 2vw, 1.5rem);
   z-index: 100;
   display: flex;
-  gap: 1vw;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: clamp(0.4rem, 1vw, 0.75rem);
 }
 
 .navBtn {
   background-color: #ffffff;
   color: #f59e0b;
   border: 2px solid #f59e0b;
-  padding: 0.8vw 1.5vw;
+  padding: clamp(0.4rem, 0.8vw, 0.7rem) clamp(0.75rem, 1.5vw, 1.25rem);
   border-radius: 9999px;
-  font-size: 1.2vw;
+  font-size: clamp(0.75rem, 1.2vw, 1.05rem);
   font-family: "Sarabun", sans-serif;
   font-weight: 600;
   cursor: pointer;
@@ -171,7 +173,8 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
-  gap: 0.5vw;
+  gap: 0.4rem;
+  white-space: nowrap;
 }
 
 .navBtn:hover:not(:disabled) {
@@ -193,9 +196,9 @@
   background-color: #ffffff;
   color: #10b981;
   border: 2px solid #10b981;
-  padding: 0.8vw 1.5vw;
+  padding: clamp(0.4rem, 0.8vw, 0.7rem) clamp(0.75rem, 1.5vw, 1.25rem);
   border-radius: 9999px;
-  font-size: 1.2vw;
+  font-size: clamp(0.75rem, 1.2vw, 1.05rem);
   font-family: "Sarabun", sans-serif;
   font-weight: 600;
   cursor: pointer;
@@ -203,7 +206,8 @@
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
-  gap: 0.5vw;
+  gap: 0.4rem;
+  white-space: nowrap;
 }
 
 .actionBtn:hover:not(:disabled) {
@@ -229,9 +233,28 @@
 }
 
 .imgFrame {
+  display: block;
   border: 0.5vw solid #ffffff;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   border-radius: 1vw;
   background-color: #ffffff;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .controls {
+    justify-content: center;
+  }
+
+  .topBar {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+  .flipCardContainer {
+    height: min(22vh, 26vw);
+  }
 }
