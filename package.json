@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "generate:game-pptx": "node scripts/generate-game-pptx.mjs"
+    "generate:game-pptx": "node scripts/generate-game-pptx.mjs",
+    "generate:guess-board-pptx": "node scripts/generate-guess-board-pptx.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.6.1",

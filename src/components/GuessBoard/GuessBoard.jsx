@@ -58,6 +58,13 @@ export default function GuessBoard() {
             {game.phase !== "setup" ? (
               <QuestionIndicator label={game.progressLabel} />
             ) : null}
+            <a
+              href="/game/guess-board-slide.pptx"
+              download
+              className="rounded-2xl border border-amber-300/30 bg-amber-400/15 px-4 py-2 text-sm font-bold text-amber-100 shadow-lg backdrop-blur-md"
+            >
+              📥 ดาวน์โหลด PowerPoint (แบบรูปภาพ+QR)
+            </a>
             <PowerPointExporter />
           </div>
         </div>

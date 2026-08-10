@@ -1,4 +1,4 @@
-import { BLOB_BASE } from "../lib/config";
+import { BLOB_BASE } from "../lib/config.js";
 
 function imageOf(slug) {
   return `${BLOB_BASE}/charactor/${slug}.webp`;
